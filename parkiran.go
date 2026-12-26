@@ -33,23 +33,10 @@ type Kendaraan struct {
 	JamMasuk  int
 }
 
-type Transaksi struct {
-	Plat        string
-	Jenis       string
-	JamMasuk    int
-	JamKeluar   int
-	DurasiMenit int
-	DurasiJam   int // durasi yang ditagih (dibulatkan ke atas)
-	Biaya       int
-	Bayar       int
-	Kembalian   int
-}
-
 type Parkiran struct {
 	slotMotor [KAPASITAS_MOTOR]string // isi = plat, "" = kosong
 	slotMobil [KAPASITAS_MOBIL]string
 	aktif     map[string]*Kendaraan // plat -> kendaraan yang sedang parkir
-	riwayat   []Transaksi
 }
 
 func NewParkiran() *Parkiran {
@@ -317,7 +304,7 @@ func bacaJenis() (string, bool) {
 }
 
 // ============================================================================
-// FITUR 1: KENDARAAN MASUK
+// MENU 1: KENDARAAN MASUK
 // ============================================================================
 
 func (p *Parkiran) KendaraanMasuk() {
@@ -366,7 +353,7 @@ func (p *Parkiran) KendaraanMasuk() {
 }
 
 // ============================================================================
-// FITUR 2: KENDARAAN KELUAR
+// MENU 2: KENDARAAN KELUAR
 // ============================================================================
 
 func (p *Parkiran) KendaraanKeluar() {
@@ -423,17 +410,6 @@ func (p *Parkiran) KendaraanKeluar() {
 	}
 	kembalian := bayar - biaya
 
-	p.riwayat = append(p.riwayat, Transaksi{
-		Plat:        k.Plat,
-		Jenis:       k.Jenis,
-		JamMasuk:    k.JamMasuk,
-		JamKeluar:   jamKeluar,
-		DurasiMenit: menit,
-		DurasiJam:   jam,
-		Biaya:       biaya,
-		Bayar:       bayar,
-		Kembalian:   kembalian,
-	})
 	p.slot(k.Jenis)[k.NomorSlot-1] = ""
 	delete(p.aktif, plat)
 
@@ -449,11 +425,36 @@ func (p *Parkiran) KendaraanKeluar() {
 }
 
 // ============================================================================
-// FITUR 3: DAFTAR KENDARAAN PARKIR
+// MENU 3: SLOT PARKIR
+// Menampilkan ringkasan slot kosong/terisi sekaligus daftar kendaraan
+// yang sedang parkir, jadi tidak perlu menu daftar/cari terpisah.
 // ============================================================================
 
-func (p *Parkiran) DaftarParkir() {
-	fmt.Println("\n=== DAFTAR KENDARAAN PARKIR ===")
+func (p *Parkiran) SlotParkir() {
+	fmt.Println("\n=== SLOT PARKIR ===")
+	for _, jenis := range []string{JENIS_MOTOR, JENIS_MOBIL} {
+		slots := p.slot(jenis)
+		kosong := 0
+		daftar := ""
+		for i, plat := range slots {
+			if plat == "" {
+				if kosong > 0 {
+					daftar += ", "
+				}
+				daftar += labelSlot(jenis, i+1)
+				kosong++
+			}
+		}
+		fmt.Printf("%-6s: %2d kosong | %2d terisi | kapasitas %d\n",
+			jenis, kosong, len(slots)-kosong, len(slots))
+		if kosong == 0 {
+			fmt.Println("        Slot kosong: - (PENUH)")
+		} else {
+			fmt.Printf("        Slot kosong: %s\n", daftar)
+		}
+	}
+
+	fmt.Println("\n--- Kendaraan yang sedang parkir ---")
 	if len(p.aktif) == 0 {
 		fmt.Println("Belum ada kendaraan yang parkir.")
 		return
@@ -479,94 +480,12 @@ func (p *Parkiran) DaftarParkir() {
 }
 
 // ============================================================================
-// FITUR 4: SLOT TERSEDIA
-// ============================================================================
-
-func (p *Parkiran) SlotTersedia() {
-	fmt.Println("\n=== SLOT TERSEDIA ===")
-	for _, jenis := range []string{JENIS_MOTOR, JENIS_MOBIL} {
-		slots := p.slot(jenis)
-		kosong := 0
-		daftar := ""
-		for i, plat := range slots {
-			if plat == "" {
-				if kosong > 0 {
-					daftar += ", "
-				}
-				daftar += labelSlot(jenis, i+1)
-				kosong++
-			}
-		}
-		fmt.Printf("%-6s: %2d kosong | %2d terisi | kapasitas %d\n",
-			jenis, kosong, len(slots)-kosong, len(slots))
-		if kosong == 0 {
-			fmt.Println("        Slot kosong: - (PENUH)")
-		} else {
-			fmt.Printf("        Slot kosong: %s\n", daftar)
-		}
-	}
-}
-
-// ============================================================================
-// FITUR 5: CARI KENDARAAN
-// ============================================================================
-
-func (p *Parkiran) CariKendaraan() {
-	fmt.Println("\n=== CARI KENDARAAN ===")
-	plat, _ := normalisasiPlat(bacaInput("Plat nomor: "))
-
-	k, ada := p.aktif[plat]
-	if !ada {
-		fmt.Printf("Kendaraan %s tidak sedang parkir.\n", plat)
-		return
-	}
-
-	garis()
-	fmt.Printf("Plat      : %s\n", k.Plat)
-	fmt.Printf("Jenis     : %s\n", k.Jenis)
-	fmt.Printf("Slot      : %s\n", labelSlot(k.Jenis, k.NomorSlot))
-	fmt.Printf("Jam masuk : %s\n", formatJam(k.JamMasuk))
-	garis()
-}
-
-// ============================================================================
-// FITUR 6: LAPORAN PENDAPATAN
-// ============================================================================
-
-func (p *Parkiran) LaporanPendapatan() {
-	fmt.Println("\n=== LAPORAN PENDAPATAN ===")
-	if len(p.riwayat) == 0 {
-		fmt.Println("Belum ada transaksi.")
-		return
-	}
-
-	var total, totalMotor, totalMobil, jumlahMotor, jumlahMobil, totalJam, totalMenit int
-	for _, t := range p.riwayat {
-		total += t.Biaya
-		totalJam += t.DurasiJam
-		totalMenit += t.DurasiMenit
-		if t.Jenis == JENIS_MOTOR {
-			jumlahMotor++
-			totalMotor += t.Biaya
-		} else {
-			jumlahMobil++
-			totalMobil += t.Biaya
-		}
-	}
-	jumlah := len(p.riwayat)
-	rataRataJam := float64(totalJam) / float64(jumlah)
-
-	garis()
-	fmt.Printf("Jumlah transaksi  : %d\n", jumlah)
-	fmt.Printf("Motor             : %d kendaraan (%s)\n", jumlahMotor, formatRupiah(totalMotor))
-	fmt.Printf("Mobil             : %d kendaraan (%s)\n", jumlahMobil, formatRupiah(totalMobil))
-	fmt.Printf("Total pendapatan  : %s\n", formatRupiah(total))
-	fmt.Printf("Rata-rata durasi  : %.2f jam ditagih (aktual %s)\n", rataRataJam, formatDurasi(totalMenit/jumlah))
-	garis()
-}
-
-// ============================================================================
 // MAIN
+// Alur program hanya 3 menu:
+//   1. Kendaraan Masuk
+//   2. Kendaraan Keluar
+//   3. Slot Parkir
+//   0. Keluar
 // ============================================================================
 
 func tampilkanMenu() {
@@ -576,10 +495,7 @@ func tampilkanMenu() {
 	fmt.Println("==========================================")
 	fmt.Println("1. Kendaraan Masuk")
 	fmt.Println("2. Kendaraan Keluar")
-	fmt.Println("3. Daftar Kendaraan Parkir")
-	fmt.Println("4. Slot Tersedia")
-	fmt.Println("5. Cari Kendaraan")
-	fmt.Println("6. Laporan Pendapatan")
+	fmt.Println("3. Slot Parkir")
 	fmt.Println("0. Keluar")
 	fmt.Println("------------------------------------------")
 }
@@ -598,18 +514,12 @@ func main() {
 		case "2":
 			p.KendaraanKeluar()
 		case "3":
-			p.DaftarParkir()
-		case "4":
-			p.SlotTersedia()
-		case "5":
-			p.CariKendaraan()
-		case "6":
-			p.LaporanPendapatan()
+			p.SlotParkir()
 		case "0":
 			fmt.Println("Program selesai. Terima kasih!")
 			return
 		default:
-			fmt.Println("[!] Pilihan tidak valid, pilih 0-6.")
+			fmt.Println("[!] Pilihan tidak valid, pilih 0-3.")
 		}
 	}
 	fmt.Println("\nInput selesai. Program berhenti.")
@@ -617,6 +527,11 @@ func main() {
 
 // ============================================================================
 // PSEUDOCODE PROGRAM PARKIRAN
+// Alur program hanya 3 menu:
+//   1. Kendaraan Masuk
+//   2. Kendaraan Keluar
+//   3. Slot Parkir
+//   0. Keluar
 // ============================================================================
 //
 // KONSTANTA
@@ -628,11 +543,8 @@ func main() {
 //
 // STRUKTUR DATA
 //   Kendaraan : plat, jenis, nomorSlot, jamMasuk          // jam = menit sejak 00:00
-//   Transaksi : plat, jenis, jamMasuk, jamKeluar, durasiMenit, durasiJam,
-//               biaya, bayar, kembalian
 //   slotMotor[1..20], slotMobil[1..10]      // isi = plat, kosong = ""
 //   aktif     : MAP plat -> Kendaraan       // kendaraan yang sedang parkir
-//   riwayat   : LIST Transaksi              // kendaraan yang sudah keluar
 //
 // ----------------------------------------------------------------------------
 // FUNCTION bacaBaris() -> string
@@ -715,7 +627,7 @@ func main() {
 // ENDFUNCTION
 //
 // ----------------------------------------------------------------------------
-// PROCEDURE KENDARAAN_MASUK
+// MENU 1: PROCEDURE KENDARAAN_MASUK
 //   INPUT platInput
 //   (plat, valid) <- normalisasiPlat(platInput)
 //   IF NOT valid THEN
@@ -739,7 +651,7 @@ func main() {
 // ENDPROCEDURE
 //
 // ----------------------------------------------------------------------------
-// PROCEDURE KENDARAAN_KELUAR
+// MENU 2: PROCEDURE KENDARAAN_KELUAR
 //   INPUT platInput
 //   (plat, _) <- normalisasiPlat(platInput)
 //   IF plat TIDAK ADA DI aktif THEN
@@ -763,15 +675,24 @@ func main() {
 //     ENDIF
 //   UNTIL valid AND bayar >= biaya
 //   kembalian <- bayar - biaya
-//   TAMBAHKAN Transaksi(plat, jenis, jamMasuk, jamKeluar, menit, jam,
-//                       biaya, bayar, kembalian) KE riwayat
 //   slot(k.jenis)[k.nomorSlot] <- ""
 //   HAPUS aktif[plat]
 //   OUTPUT struk (biaya, bayar, kembalian)
 // ENDPROCEDURE
 //
 // ----------------------------------------------------------------------------
-// PROCEDURE DAFTAR_PARKIR
+// MENU 3: PROCEDURE SLOT_PARKIR
+//   FOR EACH jenis IN [Motor, Mobil] DO
+//     kosong <- 0;  daftarKosong <- ""
+//     FOR i <- 1 TO kapasitas(jenis) DO
+//       IF slot(jenis)[i] = "" THEN
+//         kosong <- kosong + 1
+//         TAMBAHKAN labelSlot(jenis, i) KE daftarKosong
+//       ENDIF
+//     ENDFOR
+//     OUTPUT jenis, kosong, (kapasitas - kosong), kapasitas
+//     IF kosong = 0 THEN OUTPUT "PENUH" ELSE OUTPUT daftarKosong ENDIF
+//   ENDFOR
 //   IF aktif KOSONG THEN
 //     OUTPUT "Belum ada kendaraan yang parkir";  RETURN
 //   ENDIF
@@ -789,55 +710,6 @@ func main() {
 // ENDPROCEDURE
 //
 // ----------------------------------------------------------------------------
-// PROCEDURE SLOT_TERSEDIA
-//   FOR EACH jenis IN [Motor, Mobil] DO
-//     kosong <- 0;  daftarKosong <- ""
-//     FOR i <- 1 TO kapasitas(jenis) DO
-//       IF slot(jenis)[i] = "" THEN
-//         kosong <- kosong + 1
-//         TAMBAHKAN labelSlot(jenis, i) KE daftarKosong
-//       ENDIF
-//     ENDFOR
-//     OUTPUT jenis, kosong, (kapasitas - kosong), kapasitas
-//     IF kosong = 0 THEN OUTPUT "PENUH" ELSE OUTPUT daftarKosong ENDIF
-//   ENDFOR
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
-// PROCEDURE CARI_KENDARAAN
-//   INPUT platInput
-//   (plat, _) <- normalisasiPlat(platInput)
-//   IF plat TIDAK ADA DI aktif THEN
-//     OUTPUT "Kendaraan tidak sedang parkir";  RETURN
-//   ENDIF
-//   k <- aktif[plat]
-//   OUTPUT k.plat, k.jenis, labelSlot(k.jenis, k.nomorSlot), k.jamMasuk
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
-// PROCEDURE LAPORAN_PENDAPATAN
-//   IF riwayat KOSONG THEN
-//     OUTPUT "Belum ada transaksi";  RETURN
-//   ENDIF
-//   total <- 0;  totalMotor <- 0;  totalMobil <- 0
-//   jumlahMotor <- 0;  jumlahMobil <- 0;  totalJam <- 0;  totalMenit <- 0
-//   FOR EACH t IN riwayat DO
-//     total      <- total + t.biaya
-//     totalJam   <- totalJam + t.durasiJam
-//     totalMenit <- totalMenit + t.durasiMenit
-//     IF t.jenis = "Motor" THEN
-//       jumlahMotor <- jumlahMotor + 1;  totalMotor <- totalMotor + t.biaya
-//     ELSE
-//       jumlahMobil <- jumlahMobil + 1;  totalMobil <- totalMobil + t.biaya
-//     ENDIF
-//   ENDFOR
-//   rataRataJam   <- totalJam / JUMLAH(riwayat)
-//   rataRataMenit <- totalMenit DIV JUMLAH(riwayat)
-//   OUTPUT JUMLAH(riwayat), jumlahMotor, totalMotor, jumlahMobil, totalMobil,
-//          total, rataRataJam, rataRataMenit
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
 // PROGRAM MAIN
 //   parkiran <- PARKIRAN_BARU()
 //   REPEAT
@@ -847,10 +719,7 @@ func main() {
 //     CASE pilihan OF
 //       "1": KENDARAAN_MASUK
 //       "2": KENDARAAN_KELUAR
-//       "3": DAFTAR_PARKIR
-//       "4": SLOT_TERSEDIA
-//       "5": CARI_KENDARAAN
-//       "6": LAPORAN_PENDAPATAN
+//       "3": SLOT_PARKIR
 //       "0": OUTPUT "Program selesai";  STOP
 //       OTHERWISE: OUTPUT "Pilihan tidak valid"
 //     ENDCASE
