@@ -131,7 +131,6 @@ func ambilBagian(r []rune, i int, cek func(rune) bool) (string, int) {
 }
 
 // FUNGSI BANTU: PLAT, ANGKA, JAM, FORMAT
-
 // normalisasiPlat mengubah input ("b1234abc", " B 1234  abc") menjadi format
 // baku "B 1234 ABC" dan memvalidasi: 1-2 huruf, 1-4 angka, 1-3 huruf.
 func normalisasiPlat(input string) (string, bool) {
@@ -225,7 +224,6 @@ func formatRupiah(n int) string {
 }
 
 // FUNGSI BANTU: PERHITUNGAN & SLOT
-
 // hitungDurasiMenit: jika jam keluar < jam masuk, dianggap lewat tengah malam.
 func hitungDurasiMenit(masuk, keluar int) int {
 	durasi := keluar - masuk
