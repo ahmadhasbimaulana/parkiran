@@ -2,9 +2,7 @@ package main
 
 import "fmt"
 
-// ============================================================================
 // KONSTANTA
-// ============================================================================
 
 const (
 	KAPASITAS_MOTOR = 20
@@ -21,9 +19,7 @@ const (
 	MENIT_SEHARI = 24 * 60
 )
 
-// ============================================================================
 // STRUKTUR DATA
-// ============================================================================
 
 // Waktu disimpan sebagai jumlah menit sejak pukul 00:00 (0 - 1439).
 type Kendaraan struct {
@@ -43,9 +39,7 @@ func NewParkiran() *Parkiran {
 	return &Parkiran{aktif: make(map[string]*Kendaraan)}
 }
 
-// ============================================================================
 // FUNGSI BANTU: INPUT
-// ============================================================================
 
 var inputHabis bool // true jika stdin sudah EOF
 
@@ -77,9 +71,7 @@ func bacaInput(prompt string) string {
 	return trim(bacaBaris())
 }
 
-// ============================================================================
 // FUNGSI BANTU: STRING
-// ============================================================================
 
 func isSpasi(r rune) bool { return r == ' ' || r == '\t' }
 func isHuruf(r rune) bool { return r >= 'A' && r <= 'Z' }
@@ -138,9 +130,7 @@ func ambilBagian(r []rune, i int, cek func(rune) bool) (string, int) {
 	return string(r[mulai:i]), i
 }
 
-// ============================================================================
 // FUNGSI BANTU: PLAT, ANGKA, JAM, FORMAT
-// ============================================================================
 
 // normalisasiPlat mengubah input ("b1234abc", " B 1234  abc") menjadi format
 // baku "B 1234 ABC" dan memvalidasi: 1-2 huruf, 1-4 angka, 1-3 huruf.
@@ -234,9 +224,7 @@ func formatRupiah(n int) string {
 	return tanda + "Rp" + hasil
 }
 
-// ============================================================================
 // FUNGSI BANTU: PERHITUNGAN & SLOT
-// ============================================================================
 
 // hitungDurasiMenit: jika jam keluar < jam masuk, dianggap lewat tengah malam.
 func hitungDurasiMenit(masuk, keluar int) int {
@@ -303,9 +291,7 @@ func bacaJenis() (string, bool) {
 	return "", false
 }
 
-// ============================================================================
 // MENU 1: KENDARAAN MASUK
-// ============================================================================
 
 func (p *Parkiran) KendaraanMasuk() {
 	fmt.Println("\n=== KENDARAAN MASUK ===")
@@ -352,9 +338,7 @@ func (p *Parkiran) KendaraanMasuk() {
 	garis()
 }
 
-// ============================================================================
 // MENU 2: KENDARAAN KELUAR
-// ============================================================================
 
 func (p *Parkiran) KendaraanKeluar() {
 	fmt.Println("\n=== KENDARAAN KELUAR ===")
@@ -424,11 +408,9 @@ func (p *Parkiran) KendaraanKeluar() {
 	fmt.Println("Terima kasih, hati-hati di jalan!")
 }
 
-// ============================================================================
 // MENU 3: SLOT PARKIR
 // Menampilkan ringkasan slot kosong/terisi sekaligus daftar kendaraan
 // yang sedang parkir, jadi tidak perlu menu daftar/cari terpisah.
-// ============================================================================
 
 func (p *Parkiran) SlotParkir() {
 	fmt.Println("\n=== SLOT PARKIR ===")
@@ -479,14 +461,12 @@ func (p *Parkiran) SlotParkir() {
 	fmt.Printf("Total: %d kendaraan\n", no)
 }
 
-// ============================================================================
 // MAIN
 // Alur program hanya 3 menu:
 //   1. Kendaraan Masuk
 //   2. Kendaraan Keluar
 //   3. Slot Parkir
 //   0. Keluar
-// ============================================================================
 
 func tampilkanMenu() {
 	fmt.Println()
@@ -524,205 +504,3 @@ func main() {
 	}
 	fmt.Println("\nInput selesai. Program berhenti.")
 }
-
-// ============================================================================
-// PSEUDOCODE PROGRAM PARKIRAN
-// Alur program hanya 3 menu:
-//   1. Kendaraan Masuk
-//   2. Kendaraan Keluar
-//   3. Slot Parkir
-//   0. Keluar
-// ============================================================================
-//
-// KONSTANTA
-//   KAPASITAS_MOTOR    <- 20
-//   KAPASITAS_MOBIL    <- 10
-//   TARIF_MOTOR_AWAL   <- 2000      TARIF_MOTOR_LANJUT <- 1000
-//   TARIF_MOBIL_AWAL   <- 5000      TARIF_MOBIL_LANJUT <- 3000
-//   MENIT_SEHARI       <- 1440
-//
-// STRUKTUR DATA
-//   Kendaraan : plat, jenis, nomorSlot, jamMasuk          // jam = menit sejak 00:00
-//   slotMotor[1..20], slotMobil[1..10]      // isi = plat, kosong = ""
-//   aktif     : MAP plat -> Kendaraan       // kendaraan yang sedang parkir
-//
-// ----------------------------------------------------------------------------
-// FUNCTION bacaBaris() -> string
-//   hasil <- ""
-//   REPEAT
-//     BACA 1 karakter c
-//     IF gagal baca (EOF) THEN
-//       IF hasil = "" THEN inputHabis <- TRUE ENDIF
-//       BREAK
-//     ENDIF
-//     IF c = ENTER THEN BREAK ENDIF
-//     IF c <> CR THEN hasil <- hasil + c ENDIF
-//   UNTIL FALSE
-//   RETURN hasil
-// ENDFUNCTION
-//
-// FUNCTION normalisasiPlat(input) -> (plat, valid)
-//   s     <- HURUF_BESAR(HAPUS_SPASI(input))
-//   kode  <- ambil huruf berurutan dari awal s
-//   nomor <- ambil angka berurutan setelah kode
-//   seri  <- ambil huruf berurutan setelah nomor
-//   IF PANJANG(kode) 1..2 AND PANJANG(nomor) 1..4 AND PANJANG(seri) 1..3
-//      AND tidak ada sisa karakter THEN
-//     RETURN (kode + " " + nomor + " " + seri, TRUE)       // "B 1234 ABC"
-//   ENDIF
-//   RETURN (HURUF_BESAR(input), FALSE)
-// ENDFUNCTION
-//
-// FUNCTION parseAngka(s) -> (angka, valid)
-//   n <- 0;  digit <- 0
-//   FOR EACH c IN s DO
-//     IF c = "." THEN CONTINUE ENDIF                      // izinkan "10.000"
-//     IF c bukan angka THEN RETURN (0, FALSE) ENDIF
-//     n <- n * 10 + NILAI(c);  digit <- digit + 1
-//   ENDFOR
-//   RETURN (n, digit > 0)
-// ENDFUNCTION
-//
-// FUNCTION parseJam(s) -> (menit, valid)
-//   PISAH s pada ":" menjadi jam dan menit
-//   IF format salah OR jam > 23 OR menit > 59 THEN RETURN (0, FALSE) ENDIF
-//   RETURN (jam * 60 + menit, TRUE)
-// ENDFUNCTION
-//
-// FUNCTION hitungDurasiMenit(masuk, keluar) -> integer
-//   durasi <- keluar - masuk
-//   IF durasi < 0 THEN durasi <- durasi + MENIT_SEHARI ENDIF   // lewat tengah malam
-//   RETURN durasi
-// ENDFUNCTION
-//
-// FUNCTION hitungDurasiJam(menit) -> integer
-//   jam <- (menit + 59) DIV 60                            // pembulatan ke atas
-//   IF jam < 1 THEN jam <- 1 ENDIF
-//   RETURN jam
-// ENDFUNCTION
-//
-// FUNCTION hitungBiaya(jenis, jam) -> integer
-//   IF jenis = "Mobil" THEN
-//     awal <- TARIF_MOBIL_AWAL;  lanjut <- TARIF_MOBIL_LANJUT
-//   ELSE
-//     awal <- TARIF_MOTOR_AWAL;  lanjut <- TARIF_MOTOR_LANJUT
-//   ENDIF
-//   RETURN awal + (jam - 1) * lanjut
-// ENDFUNCTION
-//
-// FUNCTION formatRupiah(n) -> string
-//   s <- TEKS(n);  hasil <- ""
-//   FOR i <- 0 TO PANJANG(s) - 1 DO
-//     IF i > 0 AND (PANJANG(s) - i) MOD 3 = 0 THEN hasil <- hasil + "." ENDIF
-//     hasil <- hasil + s[i]
-//   ENDFOR
-//   RETURN "Rp" + hasil
-// ENDFUNCTION
-//
-// FUNCTION cariSlotKosong(jenis) -> integer
-//   FOR i <- 1 TO kapasitas(jenis) DO
-//     IF slot(jenis)[i] = "" THEN RETURN i ENDIF
-//   ENDFOR
-//   RETURN 0                                              // 0 = penuh
-// ENDFUNCTION
-//
-// ----------------------------------------------------------------------------
-// MENU 1: PROCEDURE KENDARAAN_MASUK
-//   INPUT platInput
-//   (plat, valid) <- normalisasiPlat(platInput)
-//   IF NOT valid THEN
-//     OUTPUT "Plat tidak valid";  RETURN
-//   ENDIF
-//   IF plat ADA DI aktif THEN
-//     OUTPUT "Kendaraan sudah parkir";  RETURN
-//   ENDIF
-//   INPUT pilihanJenis                                    // 1 = Motor, 2 = Mobil
-//   IF pilihanJenis BUKAN 1 ATAU 2 THEN
-//     OUTPUT "Jenis tidak valid";  RETURN
-//   ENDIF
-//   nomor <- cariSlotKosong(jenis)
-//   IF nomor = 0 THEN
-//     OUTPUT "Slot penuh";  RETURN
-//   ENDIF
-//   REPEAT INPUT jamMasuk UNTIL parseJam(jamMasuk) valid
-//   slot(jenis)[nomor] <- plat
-//   aktif[plat] <- Kendaraan(plat, jenis, nomor, jamMasuk)
-//   OUTPUT tiket (plat, jenis, slot, jamMasuk)
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
-// MENU 2: PROCEDURE KENDARAAN_KELUAR
-//   INPUT platInput
-//   (plat, _) <- normalisasiPlat(platInput)
-//   IF plat TIDAK ADA DI aktif THEN
-//     OUTPUT "Kendaraan tidak ditemukan";  RETURN
-//   ENDIF
-//   k <- aktif[plat]
-//   REPEAT INPUT jamKeluar UNTIL parseJam(jamKeluar) valid
-//   menit <- hitungDurasiMenit(k.jamMasuk, jamKeluar)
-//   jam   <- hitungDurasiJam(menit)
-//   biaya <- hitungBiaya(k.jenis, jam)
-//   OUTPUT tagihan (plat, slot, jamMasuk, jamKeluar, menit, jam, biaya)
-//   REPEAT
-//     INPUT bayarInput
-//     (bayar, valid) <- parseAngka(bayarInput)
-//     IF NOT valid THEN
-//       OUTPUT "Nominal tidak valid"
-//     ELSE IF bayar = 0 THEN
-//       OUTPUT "Transaksi dibatalkan";  RETURN
-//     ELSE IF bayar < biaya THEN
-//       OUTPUT "Uang kurang", (biaya - bayar)
-//     ENDIF
-//   UNTIL valid AND bayar >= biaya
-//   kembalian <- bayar - biaya
-//   slot(k.jenis)[k.nomorSlot] <- ""
-//   HAPUS aktif[plat]
-//   OUTPUT struk (biaya, bayar, kembalian)
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
-// MENU 3: PROCEDURE SLOT_PARKIR
-//   FOR EACH jenis IN [Motor, Mobil] DO
-//     kosong <- 0;  daftarKosong <- ""
-//     FOR i <- 1 TO kapasitas(jenis) DO
-//       IF slot(jenis)[i] = "" THEN
-//         kosong <- kosong + 1
-//         TAMBAHKAN labelSlot(jenis, i) KE daftarKosong
-//       ENDIF
-//     ENDFOR
-//     OUTPUT jenis, kosong, (kapasitas - kosong), kapasitas
-//     IF kosong = 0 THEN OUTPUT "PENUH" ELSE OUTPUT daftarKosong ENDIF
-//   ENDFOR
-//   IF aktif KOSONG THEN
-//     OUTPUT "Belum ada kendaraan yang parkir";  RETURN
-//   ENDIF
-//   no <- 0
-//   FOR EACH jenis IN [Motor, Mobil] DO
-//     FOR i <- 1 TO kapasitas(jenis) DO
-//       IF slot(jenis)[i] <> "" THEN
-//         no <- no + 1
-//         k  <- aktif[slot(jenis)[i]]
-//         OUTPUT no, k.plat, k.jenis, labelSlot(jenis, i), k.jamMasuk
-//       ENDIF
-//     ENDFOR
-//   ENDFOR
-//   OUTPUT "Total:", no
-// ENDPROCEDURE
-//
-// ----------------------------------------------------------------------------
-// PROGRAM MAIN
-//   parkiran <- PARKIRAN_BARU()
-//   REPEAT
-//     TAMPILKAN menu
-//     INPUT pilihan
-//     IF inputHabis THEN BREAK ENDIF
-//     CASE pilihan OF
-//       "1": KENDARAAN_MASUK
-//       "2": KENDARAAN_KELUAR
-//       "3": SLOT_PARKIR
-//       "0": OUTPUT "Program selesai";  STOP
-//       OTHERWISE: OUTPUT "Pilihan tidak valid"
-//     ENDCASE
-//   UNTIL pilihan = "0"
-// ENDPROGRAM
-// ============================================================================
