@@ -1,166 +1,74 @@
-# 🅿️ Sistem Parkir Kendaraan (Go)
+# Sistem Parkir Kendaraan
 
-Program parkir berbasis terminal (CLI) yang ditulis dengan **Go** dan **hanya menggunakan library `fmt`**.
-Program mencatat kendaraan masuk/keluar, menghitung biaya parkir, memproses pembayaran beserta kembalian,
-dan membuat laporan pendapatan. Pseudocode lengkap ada di bagian bawah file [`parkiran.go`](parkiran.go).
+Program parkiran sederhana berbasis terminal (CLI) yang ditulis dengan bahasa Go.
+Program ini mengelola kendaraan motor dan mobil yang masuk, keluar, dan slot parkir yang tersedia.
 
----
+## Fitur
 
-## ✨ Fitur
+Alur program hanya terdiri dari 3 menu utama:
 
-| No | Menu | Keterangan |
-|----|------|------------|
-| 1 | **Kendaraan Masuk** | Validasi plat → cek duplikat → cek slot penuh → alokasikan slot kosong pertama → cetak tiket |
-| 2 | **Kendaraan Keluar** | Cari plat → hitung durasi & biaya → proses bayar & kembalian → kosongkan slot → cetak struk |
-| 3 | **Daftar Kendaraan Parkir** | Tabel kendaraan yang sedang parkir (urut Motor lalu Mobil, per nomor slot) |
-| 4 | **Slot Tersedia** | Jumlah slot kosong/terisi per jenis + daftar nomor slot yang kosong |
-| 5 | **Cari Kendaraan** | Cari kendaraan berdasarkan plat (jenis, slot, jam masuk) |
-| 6 | **Laporan Pendapatan** | Total pendapatan, jumlah motor & mobil, pendapatan per jenis, rata-rata durasi |
-| 0 | **Keluar** | Menutup program |
+1. **Kendaraan Masuk**
+   - Input plat nomor, jenis kendaraan (motor/mobil), dan jam masuk.
+   - Plat nomor divalidasi dan dinormalisasi ke format baku, contoh `B 1234 ABC`.
+   - Kendaraan yang platnya sudah terdaftar parkir tidak bisa masuk dua kali.
+   - Slot kosong pertama otomatis dipilih dan tiket parkir ditampilkan.
 
----
+2. **Kendaraan Keluar**
+   - Input plat nomor dan jam keluar.
+   - Durasi parkir dihitung dan dibulatkan ke atas ke jam penuh, minimal 1 jam.
+   - Jika jam keluar lebih kecil dari jam masuk, kendaraan dianggap parkir melewati tengah malam.
+   - Tagihan ditampilkan, pembayaran divalidasi, dan struk pembayaran beserta kembalian dicetak.
+   - Setelah pembayaran selesai, slot kendaraan kembali kosong.
 
-## 📋 Aturan Parkir
+3. **Slot Parkir**
+   - Menampilkan jumlah slot kosong, slot terisi, dan kapasitas untuk motor dan mobil.
+   - Menampilkan daftar nomor slot yang masih kosong.
+   - Menampilkan daftar kendaraan yang sedang parkir beserta plat, jenis, slot, dan jam masuk.
 
-### Kapasitas slot
+Menu `0` digunakan untuk keluar dari program.
 
-| Jenis | Kapasitas | Kode slot |
-|-------|-----------|-----------|
-| Motor | 20 slot | `M-01` s/d `M-20` |
-| Mobil | 10 slot | `C-01` s/d `C-10` |
+## Kapasitas dan Tarif
 
-### Tarif
+| Jenis Kendaraan | Kapasitas Slot | Jam Pertama | Per Jam Berikutnya |
+| --------------- | -------------: | ----------: | -----------------: |
+| Motor           |             20 |     Rp2.000 |            Rp1.000 |
+| Mobil           |             10 |     Rp5.000 |            Rp3.000 |
 
-| Jenis | Jam pertama | Per jam berikutnya |
-|-------|-------------|--------------------|
-| Motor | Rp2.000 | Rp1.000 |
-| Mobil | Rp5.000 | Rp3.000 |
+Slot motor diberi label `M-01` sampai `M-20`, sedangkan slot mobil diberi label `C-01` sampai `C-10`.
 
-- Durasi **dibulatkan ke atas** ke jam penuh, minimal 1 jam (contoh: 3 jam 20 menit → 4 jam).
-- Rumus: `biaya = tarif_awal + (jam - 1) × tarif_lanjut`
+## Cara Menjalankan
 
-### Format plat nomor
-
-Format plat Indonesia: **1–2 huruf, 1–4 angka, 1–3 huruf**, contoh `B 1234 ABC`.
-Input otomatis dirapikan, jadi `b1234abc` atau ` B  1234 abc ` akan disimpan sebagai `B 1234 ABC`.
-
-### Waktu
-
-- Karena hanya memakai `fmt` (tanpa package `time`), **jam masuk dan jam keluar diinput manual** dengan format `HH:MM`.
-- Jika jam keluar lebih kecil dari jam masuk, dianggap **lewat tengah malam** (contoh: 23:30 → 01:10 = 1 jam 40 menit).
-  Karena itu durasi parkir maksimal kurang dari 24 jam.
-
-### Pembayaran
-
-- Nominal boleh ditulis `10000` atau `10.000`.
-- Jika uang kurang, program menampilkan kekurangannya dan meminta input ulang.
-- Ketik `0` untuk membatalkan transaksi (kendaraan tetap parkir).
-
----
-
-## 🚀 Cara Menjalankan
-
-**Syarat:** [Go](https://go.dev/dl/) sudah terinstal.
+Pastikan Go sudah terinstall, lalu jalankan perintah berikut di folder program:
 
 ```bash
-git clone https://github.com/ahmadhasbimaulana/parkiran.git
-cd parkiran
 go run parkiran.go
 ```
 
-Atau build menjadi file program:
+atau:
 
 ```bash
-go build -o parkiran.exe parkiran.go
-./parkiran.exe
+go run .
 ```
 
----
+## Contoh Alur Penggunaan
 
-## 🖥️ Contoh Penggunaan
+1. Pilih menu `1` untuk kendaraan masuk.
+2. Masukkan plat nomor, contoh `B 1234 ABC`.
+3. Pilih jenis kendaraan: `1` untuk motor atau `2` untuk mobil.
+4. Masukkan jam masuk dengan format `HH:MM`, contoh `08:00`.
+5. Pilih menu `3` untuk melihat slot parkir dan daftar kendaraan yang sedang parkir.
+6. Pilih menu `2` untuk kendaraan keluar.
+7. Masukkan plat nomor dan jam keluar, contoh `10:30`.
+8. Masukkan uang pembayaran, lalu struk pembayaran akan ditampilkan.
+9. Pilih menu `0` untuk keluar dari program.
 
-**Kendaraan masuk**
+## Format Input
 
-```
-=== KENDARAAN MASUK ===
-Plat nomor (contoh B 1234 ABC): b1234abc
-Jenis kendaraan (1 = Motor, 2 = Mobil): 1
-Jam masuk (HH:MM): 08:00
-------------------------------------------------------------
-                    TIKET PARKIR
-------------------------------------------------------------
-Plat      : B 1234 ABC
-Jenis     : Motor
-Slot      : M-01
-Jam masuk : 08:00
-------------------------------------------------------------
-```
+- Plat nomor: 1-2 huruf, 1-4 angka, dan 1-3 huruf. Contoh: `B 1234 ABC`.
+- Jam: format `HH:MM` 24 jam. Contoh: `08:30`.
+- Uang pembayaran: angka, boleh memakai pemisah ribuan titik. Contoh: `10000` atau `10.000`.
 
-**Kendaraan keluar**
+## Struktur Program
 
-```
-=== KENDARAAN KELUAR ===
-Plat nomor: B 1234 ABC
-Jam keluar (HH:MM): 11:20
-------------------------------------------------------------
-                      TAGIHAN
-------------------------------------------------------------
-Plat        : B 1234 ABC (Motor)
-Slot        : M-01
-Jam masuk   : 08:00
-Jam keluar  : 11:20
-Durasi      : 3j 20m (dibulatkan 4 jam)
-Total biaya : Rp5.000
-------------------------------------------------------------
-Uang dibayar (0 = batal): 3000
-[!] Uang kurang Rp2.000.
-Uang dibayar (0 = batal): 10000
-------------------------------------------------------------
-                   STRUK PEMBAYARAN
-------------------------------------------------------------
-Plat        : B 1234 ABC
-Total biaya : Rp5.000
-Dibayar     : Rp10.000
-Kembalian   : Rp5.000
-------------------------------------------------------------
-Terima kasih, hati-hati di jalan!
-```
-
-**Laporan pendapatan**
-
-```
-=== LAPORAN PENDAPATAN ===
-------------------------------------------------------------
-Jumlah transaksi  : 3
-Motor             : 2 kendaraan (Rp8.000)
-Mobil             : 1 kendaraan (Rp8.000)
-Total pendapatan  : Rp16.000
-Rata-rata durasi  : 2.67 jam ditagih (aktual 2j 16m)
-------------------------------------------------------------
-```
-
----
-
-## 🧩 Struktur Kode
-
-Semua kode ada di satu file [`parkiran.go`](parkiran.go):
-
-| Bagian | Isi |
-|--------|-----|
-| Konstanta | Kapasitas slot, tarif, jenis kendaraan |
-| Struktur data | `Kendaraan`, `Transaksi`, `Parkiran` (array slot, map kendaraan aktif, riwayat transaksi) |
-| Fungsi bantu input | `bacaBaris`, `bacaInput`, `bacaJam`, `bacaJenis` |
-| Fungsi bantu string | `trim`, `hurufBesar`, `hapusSpasi`, `ambilBagian` (pengganti package `strings`) |
-| Fungsi bantu parsing & format | `normalisasiPlat`, `parseAngka`, `parseJam`, `formatJam`, `formatDurasi`, `formatRupiah` |
-| Perhitungan | `hitungDurasiMenit`, `hitungDurasiJam`, `hitungBiaya`, `cariSlotKosong` |
-| Fitur | `KendaraanMasuk`, `KendaraanKeluar`, `DaftarParkir`, `SlotTersedia`, `CariKendaraan`, `LaporanPendapatan` |
-| `main` | Loop menu utama |
-| **Pseudocode** | Di bagian paling bawah file, dalam bentuk komentar `//` |
-
----
-
-## ⚠️ Keterbatasan
-
-- Data hanya disimpan di memori, jadi **hilang saat program ditutup**.
-- Jam masuk/keluar diinput manual (tidak membaca jam sistem) dan tidak mencatat tanggal.
-- Durasi parkir maksimal kurang dari 24 jam.
+Program ditulis dalam satu file `parkiran.go` dan hanya menggunakan package bawaan `fmt`.
+Pseudocode program juga tersedia di bagian bawah file `parkiran.go` sebagai komentar.
